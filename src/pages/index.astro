@@ -7,6 +7,19 @@ import { getPosts } from "../data/posts";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
 const latestPosts = (await getPosts()).slice(0, 8);
+
+const jstToday = new Intl.DateTimeFormat("en-CA", {
+	timeZone: "Asia/Tokyo",
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+}).format(new Date());
+const adventStatus =
+	jstToday < "2026-12-01"
+		? "開催前"
+		: jstToday <= "2026-12-25"
+			? "開催中"
+			: "終了";
 ---
 
 <BaseLayout>
@@ -63,6 +76,12 @@ const latestPosts = (await getPosts()).slice(0, 8);
 		</div>
 	</section>
 
+	<a class="advent-callout" href="/advent/2026/">
+		<span class="advent-callout-label">Nafmo Advent Calendar 2026</span>
+		<span class="advent-callout-status">{adventStatus}</span>
+		<Icon name="arrow-right" class="arr" />
+	</a>
+
 	<section aria-labelledby="about-heading">
 		<h2 id="about-heading">About</h2>
 		<div class="summary">
@@ -88,3 +107,43 @@ const latestPosts = (await getPosts()).slice(0, 8);
 		</a>
 	</section>
 </BaseLayout>
+
+<style>
+	.advent-callout {
+		display: inline-flex;
+		flex-wrap: wrap;
+		max-width: 100%;
+		align-items: baseline;
+		gap: 0.25rem 0.5rem;
+		margin-top: 0.75rem;
+		font-size: 0.90625rem;
+		line-height: 1.6;
+	}
+
+	.advent-callout::before {
+		content: "";
+		flex: none;
+		align-self: center;
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 50%;
+		background: var(--color-accent);
+	}
+
+	.advent-callout-label {
+		font-weight: 500;
+	}
+
+	.advent-callout-status {
+		color: var(--color-accent);
+		font-family: var(--font-mono);
+		font-size: 0.625rem;
+		letter-spacing: 0.06em;
+	}
+
+	.advent-callout .arr {
+		width: 1.25em;
+		height: 0.75em;
+		color: var(--color-accent);
+	}
+</style>

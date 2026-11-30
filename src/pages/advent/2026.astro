@@ -1,0 +1,359 @@
+---
+import { getAdventEntries } from "../../data/advent";
+import { getPosts, type Post } from "../../data/posts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const ADVENTAR_URL = "https://adventar.org/calendars/13277";
+const YEAR = 2026;
+const MONTH = 12;
+const description =
+	"Nafmo Advent Calendar 2026 という、埋まらなければ全部自分で埋める修行カレンダー企画です。";
+
+const posts = await getPosts();
+
+const dateKey = (day: number) =>
+	`${YEAR}-${String(MONTH).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+const displayDate = (day: number) =>
+	`${String(MONTH).padStart(2, "0")}.${String(day).padStart(2, "0")}`;
+
+// 同じ日に複数の記事がある場合は、公開日時が最も早いものを採用する
+const firstPostByDate = new Map<string, Post>();
+for (const post of posts) {
+	if (!post.date.startsWith(`${YEAR}-${String(MONTH).padStart(2, "0")}-`)) {
+		continue;
+	}
+	const current = firstPostByDate.get(post.date);
+	if (!current || post.publishedAt < current.publishedAt) {
+		firstPostByDate.set(post.date, post);
+	}
+}
+
+const entries = getAdventEntries().map((entry) => {
+	let title = "";
+	let url = "";
+
+	// 手動で url が書かれている場合は、そちらを優先する
+	if (entry.url) {
+		url = entry.url;
+		title = entry.title || entry.url;
+	} else if (entry.author === "Nafmo") {
+		const post = firstPostByDate.get(dateKey(entry.day));
+		if (post) {
+			title = post.title;
+			url = post.url;
+		}
+	}
+
+	return { ...entry, resolvedTitle: title, resolvedUrl: url };
+});
+
+const entryByDay = new Map(entries.map((entry) => [entry.day, entry]));
+
+interface CalendarCell {
+	day: number | null;
+	entry: (typeof entries)[number] | null;
+}
+
+// 2026年12月1日は火曜日
+const firstWeekday = new Date(Date.UTC(YEAR, MONTH - 1, 1)).getUTCDay();
+const cells: CalendarCell[] = [];
+for (let index = 0; index < firstWeekday; index += 1) {
+	cells.push({ day: null, entry: null });
+}
+for (let day = 1; day <= 25; day += 1) {
+	cells.push({ day, entry: entryByDay.get(day) ?? null });
+}
+while (cells.length % 7 !== 0) {
+	cells.push({ day: null, entry: null });
+}
+
+const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+---
+
+<BaseLayout title="Nafmo Advent Calendar 2026" description={description}>
+	<h1>Nafmo Advent Calendar 2026</h1>
+	<p>{description}</p>
+	<p>何だこの地獄企画、誰が言い出したんだ...</p>
+	<p class="advent-external-link">
+		<a href={ADVENTAR_URL} target="_blank" rel="noopener noreferrer"
+			>Adventar で見る</a
+		>
+	</p>
+
+	<div class="advent-calendar-section">
+		<div class="advent-weekdays" aria-hidden="true">
+			{weekdays.map((weekday) => <span>{weekday}</span>)}
+		</div>
+		<div class="advent-grid" role="list">
+			{
+				cells.map((cell) => (
+					<div
+						class:list={[
+							"advent-cell",
+							cell.day === null && "advent-cell-blank",
+						]}
+						role="listitem"
+						aria-hidden={cell.day === null ? "true" : undefined}
+					>
+						{cell.day === null ? null : !cell.entry ? (
+							<a class="advent-cell-inner" href={ADVENTAR_URL}>
+								<span class="advent-day">{cell.day}</span>
+							</a>
+						) : (
+							<div class="advent-cell-inner">
+								<span class="advent-day">{cell.day}</span>
+								<span class="advent-author">{cell.entry.author}</span>
+								{cell.entry.resolvedUrl ? (
+									<a class="advent-article" href={cell.entry.resolvedUrl}>
+										{cell.entry.resolvedTitle}
+									</a>
+								) : (
+									cell.entry.comment && (
+										<span class="advent-comment">{cell.entry.comment}</span>
+									)
+								)}
+							</div>
+						)}
+					</div>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="advent-list-section">
+		<ul class="advent-list">
+			{
+				entries.map((entry) => (
+					<li>
+						<time datetime={dateKey(entry.day)}>{displayDate(entry.day)}</time>
+						<span class="advent-list-author">{entry.author}</span>
+						<div class="advent-list-main">
+							{entry.resolvedUrl ? (
+								<a class="advent-list-title" href={entry.resolvedUrl}>
+									{entry.resolvedTitle}
+								</a>
+							) : (
+								entry.comment && (
+									<span class="advent-list-comment">{entry.comment}</span>
+								)
+							)}
+						</div>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>
+
+<style>
+	.advent-external-link {
+		margin-top: 0;
+	}
+
+	.advent-external-link a {
+		display: inline-block;
+		padding-bottom: 1px;
+		border-bottom: 1px solid var(--color-line-strong);
+		color: var(--color-text);
+		font-size: 0.90625rem;
+	}
+
+	.advent-external-link a:hover {
+		border-bottom-color: var(--color-accent);
+		color: var(--color-accent);
+	}
+
+	.advent-calendar-section {
+		margin-top: 2.5rem;
+	}
+
+	.advent-weekdays {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 1px;
+		border: 1px solid var(--color-line-strong);
+		border-bottom: 0;
+		background: var(--color-line-strong);
+	}
+
+	.advent-weekdays span {
+		padding: 0.375rem 0.5rem;
+		background: var(--color-bg);
+		color: var(--color-text-faint);
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 500;
+		letter-spacing: 0.04em;
+		line-height: 1.5;
+	}
+
+	.advent-grid {
+		display: grid;
+		grid-template-columns: repeat(7, minmax(0, 1fr));
+		gap: 1px;
+		border: 1px solid var(--color-line);
+		border-top-color: var(--color-line-strong);
+		background: var(--color-line);
+	}
+
+	.advent-cell {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		background: var(--color-bg);
+	}
+
+	.advent-cell-inner {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		gap: 0.125rem;
+		min-height: 5.5rem;
+		padding: 0.5rem;
+		color: inherit;
+	}
+
+	.advent-cell-blank {
+		min-height: 5.5rem;
+	}
+
+	.advent-day {
+		color: var(--color-text-muted);
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.02em;
+		line-height: 1.4;
+	}
+
+	a.advent-cell-inner:hover {
+		color: inherit;
+	}
+
+	a.advent-cell-inner:hover .advent-day {
+		color: var(--color-accent);
+	}
+
+	.advent-author {
+		overflow-wrap: anywhere;
+		color: var(--color-text-muted);
+		font-size: 0.75rem;
+		line-height: 1.5;
+	}
+
+	.advent-article {
+		overflow-wrap: anywhere;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		line-height: 1.55;
+		text-decoration: underline;
+		text-decoration-color: var(--color-line-strong);
+		text-underline-offset: 2px;
+	}
+
+	.advent-article:hover {
+		color: var(--color-accent);
+		text-decoration-color: var(--color-accent);
+	}
+
+	.advent-comment {
+		overflow-wrap: anywhere;
+		color: var(--color-text-faint);
+		font-size: 0.75rem;
+		line-height: 1.5;
+	}
+
+	.advent-list-section {
+		margin-top: 2.5rem;
+	}
+
+	.advent-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.advent-list > li {
+		display: grid;
+		grid-template-columns: 4.25rem 8rem minmax(0, 1fr);
+		gap: 1rem;
+		align-items: baseline;
+		padding: 0.625rem 0;
+		border-top: 1px solid var(--color-line);
+	}
+
+	.advent-list > li:first-child {
+		border-top: none;
+	}
+
+	.advent-list time {
+		padding-top: 2px;
+		color: var(--color-text-faint);
+		font-family: var(--font-mono);
+		font-size: 0.78125rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.02em;
+		white-space: nowrap;
+	}
+
+	.advent-list-author {
+		overflow-wrap: anywhere;
+		color: var(--color-text-muted);
+		font-size: 0.875rem;
+		line-height: 1.6;
+	}
+
+	.advent-list-main {
+		min-width: 0;
+	}
+
+	.advent-list-title {
+		display: block;
+		font-size: 0.96875rem;
+		font-weight: 500;
+		line-height: 1.6;
+	}
+
+	.advent-list-title:hover {
+		color: var(--color-text);
+		text-decoration: underline;
+		text-decoration-color: var(--color-accent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 4px;
+	}
+
+	.advent-list-comment {
+		color: var(--color-text-faint);
+		font-size: 0.84375rem;
+		line-height: 1.65;
+	}
+
+	@media (max-width: 640px) {
+		.advent-calendar-section {
+			display: none;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.advent-list > li {
+			grid-template-columns: 3.75rem minmax(0, 1fr);
+			gap: 0.125rem 0.75rem;
+		}
+
+		.advent-list time {
+			grid-row: 1 / span 2;
+			padding-top: 0;
+		}
+
+		.advent-list-author {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		.advent-list-main {
+			grid-column: 2;
+			grid-row: 2;
+		}
+	}
+</style>

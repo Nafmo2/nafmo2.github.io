@@ -7,6 +7,8 @@ import { getVisibleSitePosts, sitePostStatus, type SitePostStatus } from "./site
 export interface Post {
 	/** YYYY-MM-DD（time 要素の datetime 用） */
 	date: string;
+	/** 公開日時の ISO 8601 表記（同日の並び替え用） */
+	publishedAt: string;
 	/** YYYY.MM.DD（表示用） */
 	displayDate: string;
 	title: string;
@@ -230,6 +232,7 @@ function parseFeed(xml: string, source: FeedSource): Post[] {
 
 		posts.push({
 			...formatted,
+			publishedAt: date.toISOString(),
 			title,
 			url,
 			excerpt,
@@ -283,6 +286,7 @@ async function loadSitePosts(now: Date): Promise<Post[]> {
 	const entries = await getVisibleSitePosts(now);
 	return entries.map((entry) => ({
 		...formatDate(entry.data.pubDate),
+		publishedAt: entry.data.pubDate.toISOString(),
 		title: entry.data.title,
 		url: `/posts/${entry.id}/`,
 		excerpt: entry.data.summary?.trim() || undefined,

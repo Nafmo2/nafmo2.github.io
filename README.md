@@ -7,6 +7,7 @@ Nafmo のプロフィールと、Hatena / Zenn / Qiita / 自サイトの記事�
 - `/` プロフィールと最新記事
 - `/posts/` 記事一覧（媒体・タグ・作成年月・キーワードで絞り込み）
 - `/about/` About
+- `/advent/2026/` Nafmo Advent Calendar 2026
 - `/index.xml` RSS
 
 ## 技術構成
