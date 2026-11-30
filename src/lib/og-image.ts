@@ -182,7 +182,7 @@ export async function renderOgImage({
 					left: 0,
 					top: 0,
 					bottom: 0,
-					width: "16px",
+					width: "24px",
 					background: "#c73e1d",
 				}),
 				el("div", { display: "flex", flexDirection: "column" }, [

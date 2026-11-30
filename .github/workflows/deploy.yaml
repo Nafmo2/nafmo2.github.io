@@ -17,7 +17,8 @@ on:
       - ".github/workflows/deploy.yaml"
   workflow_dispatch:
   schedule:
-    - cron: "0 15 * * *" # 00:00 JST
+    - cron: "10 0 * * *"
+      timezone: 'Asia/Tokyo'
 
 permissions:
   contents: read
