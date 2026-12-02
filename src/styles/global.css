@@ -922,7 +922,7 @@ details[open] > .archive-summary .disclosure-icon {
 .site-post-body h2 {
 	margin: 1.75rem 0 0.75rem;
 	padding-bottom: 0.5rem;
-	border-bottom: 1px solid var(--color-line);
+	border-bottom: 1px solid var(--color-text);
 	font-size: 1.25rem;
 	font-weight: 600;
 	line-height: 1.5;
@@ -930,7 +930,18 @@ details[open] > .archive-summary .disclosure-icon {
 
 .site-post-body h3 {
 	margin: 1.5rem 0 0.5rem;
+	padding-left: 1.0rem;
+	box-shadow: inset 6px 0 0 var(--color-text);
 	font-size: 1.15rem;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.site-post-body h4 {
+	margin: 1.5rem 0 0.5rem;
+	padding-left: 0.75rem;
+	box-shadow: inset 2px 0 0 var(--color-accent);
+	font-size: 1.05rem;
 	font-weight: 600;
 	line-height: 1.5;
 }
