@@ -6,6 +6,8 @@ summary: "技育展2026決勝を見て、感じたことをつらつらと。"
 tags:
   - AdC2026
 draft: false
+toc: true
+tocDepth: 4
 ---
 
 この記事は [Nafmo Advent Calendar 2026](https://adventar.org/calendars/13277) 3日目の記事です。

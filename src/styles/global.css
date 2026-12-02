@@ -919,6 +919,69 @@ details[open] > .archive-summary .disclosure-icon {
 	margin-bottom: 0.75rem;
 }
 
+/* 記事内の目次 — 本文色と朱色、1px の罫線と余白だけで構成する */
+.site-post-body .site-post-toc {
+	max-width: var(--text-width);
+	margin: 1.75rem 0 2rem;
+	padding: 1rem 0 1.25rem;
+	border-top: 1px solid var(--color-text);
+	border-bottom: 1px solid var(--color-text);
+}
+
+.site-post-body .site-post-toc-title {
+	margin: 0 0 0.625rem;
+	color: var(--color-accent);
+	font-size: 1.125rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	line-height: 1.5;
+}
+
+.site-post-body .site-post-toc-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.site-post-body .site-post-toc-item {
+	margin: 0;
+	padding: 0.125rem 0;
+	font-size: 0.90625rem;
+	line-height: 1.5;
+}
+
+.site-post-body .site-post-toc-item a {
+	display: inline-block;
+	border-bottom: 1px solid transparent;
+	color: var(--color-text);
+	text-decoration: none;
+}
+
+.site-post-body .site-post-toc-item a:hover {
+	border-bottom-color: var(--color-accent);
+	color: var(--color-accent);
+}
+
+.site-post-body .site-post-toc-depth-2 {
+	padding-left: 0;
+}
+
+.site-post-body .site-post-toc-depth-3 {
+	padding-left: 0.875rem;
+}
+
+.site-post-body .site-post-toc-depth-4 {
+	padding-left: 1.75rem;
+}
+
+.site-post-body .site-post-toc-depth-5 {
+	padding-left: 2.625rem;
+}
+
+.site-post-body .site-post-toc-depth-6 {
+	padding-left: 3.5rem;
+}
+
 .site-post-body h2 {
 	margin: 1.75rem 0 0.75rem;
 	padding-bottom: 0.5rem;
