@@ -46,6 +46,46 @@ function collectHeadings(node, headings) {
 }
 
 /**
+ * 見出しの並びを、深さに応じた入れ子構造に変換する。
+ * 見出しレベルが飛んだ場合（h2 の次が h4 など）は、直前の見出しの子として扱う。
+ */
+function buildTocTree(entries) {
+	const root = { depth: 1, children: [] };
+	const stack = [root];
+
+	for (const entry of entries) {
+		while (stack.length > 1 && entry.depth <= stack[stack.length - 1].depth) {
+			stack.pop();
+		}
+
+		const node = { ...entry, children: [] };
+		stack[stack.length - 1].children.push(node);
+		stack.push(node);
+	}
+
+	return root.children;
+}
+
+function renderTocTree(nodes) {
+	const items = nodes.map(({ text, id, children }) => {
+		const link = `<a href="#${escapeHtml(id)}">${escapeHtml(text)}</a>`;
+
+		if (children.length === 0) {
+			return `<li class="site-post-toc-item">${link}</li>`;
+		}
+
+		return [
+			'<li class="site-post-toc-item">',
+			link,
+			renderTocTree(children),
+			"</li>",
+		].join("\n");
+	});
+
+	return ['<ul class="site-post-toc-list">', ...items, "</ul>"].join("\n");
+}
+
+/**
  * frontmatter の toc / tocDepth に従って、最初の h2 の直前に目次を挿入する。
  * 目次は記事の見出しから生成し、見出しの id も同じ slugger で確定させる。
  */
@@ -91,21 +131,14 @@ export default function remarkToc() {
 		);
 		if (firstH2 === -1) return;
 
-		const items = entries
-			.map(
-				({ depth, text, id }) =>
-					`<li class="site-post-toc-item site-post-toc-depth-${depth}"><a href="#${escapeHtml(id)}">${escapeHtml(text)}</a></li>`,
-			)
-			.join("\n");
+		const tocTree = buildTocTree(entries);
 
 		tree.children.splice(firstH2, 0, {
 			type: "html",
 			value: [
 				'<nav class="site-post-toc" aria-labelledby="site-post-toc-title">',
 				'<p class="site-post-toc-title" id="site-post-toc-title">目次</p>',
-				'<ol class="site-post-toc-list">',
-				items,
-				"</ol>",
+				renderTocTree(tocTree),
 				"</nav>",
 			].join("\n"),
 		});
