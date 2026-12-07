@@ -29,6 +29,8 @@ for (const post of posts) {
 	}
 }
 
+const isExternalUrl = (url: string) => /^(https?:)?\/\//i.test(url);
+
 const entries = getAdventEntries().map((entry) => {
 	let title = "";
 	let url = "";
@@ -45,7 +47,12 @@ const entries = getAdventEntries().map((entry) => {
 		}
 	}
 
-	return { ...entry, resolvedTitle: title, resolvedUrl: url };
+	return {
+		...entry,
+		resolvedTitle: title,
+		resolvedUrl: url,
+		resolvedExternal: isExternalUrl(url),
+	};
 });
 
 const entryByDay = new Map(entries.map((entry) => [entry.day, entry]));
@@ -76,9 +83,11 @@ const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 	<p>{description}</p>
 	<p>何だこの地獄企画、誰が言い出したんだ...</p>
 	<p class="advent-external-link">
-		<a href={ADVENTAR_URL} target="_blank" rel="noopener noreferrer"
-			>Adventar で見る</a
-		>
+		<a href={ADVENTAR_URL} target="_blank" rel="noopener noreferrer">
+			Adventar で見る
+			<span class="advent-external-mark" aria-hidden="true">↗</span>
+			<span class="advent-sr-only">（外部サイト）</span>
+		</a>
 	</p>
 
 	<div class="advent-calendar-section">
@@ -97,16 +106,50 @@ const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 						aria-hidden={cell.day === null ? "true" : undefined}
 					>
 						{cell.day === null ? null : !cell.entry ? (
-							<a class="advent-cell-inner" href={ADVENTAR_URL}>
+							<a
+								class="advent-cell-inner advent-cell-empty"
+								href={ADVENTAR_URL}
+								target="_blank"
+								rel="noopener noreferrer"
+								aria-label={`12月${cell.day}日をAdventarで登録する（外部サイト）`}
+							>
 								<span class="advent-day">{cell.day}</span>
+								<span class="advent-empty-action">
+									登録
+									<span class="advent-external-mark" aria-hidden="true">
+										↗
+									</span>
+								</span>
 							</a>
 						) : (
 							<div class="advent-cell-inner">
 								<span class="advent-day">{cell.day}</span>
 								<span class="advent-author">{cell.entry.author}</span>
 								{cell.entry.resolvedUrl ? (
-									<a class="advent-article" href={cell.entry.resolvedUrl}>
+									<a
+										class="advent-article"
+										href={cell.entry.resolvedUrl}
+										target={
+											cell.entry.resolvedExternal ? "_blank" : undefined
+										}
+										rel={
+											cell.entry.resolvedExternal
+												? "noopener noreferrer"
+												: undefined
+										}
+									>
 										{cell.entry.resolvedTitle}
+										{cell.entry.resolvedExternal && (
+											<>
+												<span
+													class="advent-external-mark"
+													aria-hidden="true"
+												>
+													↗
+												</span>
+												<span class="advent-sr-only">（外部サイト）</span>
+											</>
+										)}
 									</a>
 								) : (
 									cell.entry.comment && (
@@ -130,8 +173,25 @@ const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 						<span class="advent-list-author">{entry.author}</span>
 						<div class="advent-list-main">
 							{entry.resolvedUrl ? (
-								<a class="advent-list-title" href={entry.resolvedUrl}>
+								<a
+									class="advent-list-title"
+									href={entry.resolvedUrl}
+									target={entry.resolvedExternal ? "_blank" : undefined}
+									rel={
+										entry.resolvedExternal
+											? "noopener noreferrer"
+											: undefined
+									}
+								>
 									{entry.resolvedTitle}
+									{entry.resolvedExternal && (
+										<>
+											<span class="advent-external-mark" aria-hidden="true">
+												↗
+											</span>
+											<span class="advent-sr-only">（外部サイト）</span>
+										</>
+									)}
 								</a>
 							) : (
 								entry.comment && (
@@ -161,6 +221,43 @@ const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
 
 	.advent-external-link a:hover {
 		border-bottom-color: var(--color-accent);
+		color: var(--color-accent);
+	}
+
+	.advent-external-mark {
+		display: inline-block;
+		margin-left: 0.2em;
+		color: var(--color-text-faint);
+		font-size: 0.8em;
+		line-height: 1;
+	}
+
+	.advent-external-link a:hover .advent-external-mark,
+	.advent-article:hover .advent-external-mark,
+	.advent-list-title:hover .advent-external-mark,
+	a.advent-cell-inner:hover .advent-external-mark {
+		color: var(--color-accent);
+	}
+
+	.advent-sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.advent-empty-action {
+		color: var(--color-text-faint);
+		font-size: 0.6875rem;
+		line-height: 1.5;
+	}
+
+	a.advent-cell-inner:hover .advent-empty-action {
 		color: var(--color-accent);
 	}
 
