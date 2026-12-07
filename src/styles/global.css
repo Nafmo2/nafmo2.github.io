@@ -985,7 +985,7 @@ details[open] > .archive-summary .disclosure-icon {
 .site-post-body h3 {
 	margin: 1.5rem 0 0.5rem;
 	padding-left: 1.0rem;
-	box-shadow: inset 6px 0 0 var(--color-text);
+	box-shadow: inset 6px 0 0 var(--color-accent);
 	font-size: 1.15rem;
 	font-weight: 600;
 	line-height: 1.5;
@@ -1024,7 +1024,7 @@ details[open] > .archive-summary .disclosure-icon {
 
 .site-post-body a {
 	text-decoration: underline;
-	text-decoration-color: var(--color-line-strong);
+	text-decoration-color: var(--color-accent);
 	text-underline-offset: 3px;
 }
 
